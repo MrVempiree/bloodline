@@ -9,7 +9,8 @@ Turn any GitHub profile into a shareable stats card — followers, repos, stars,
 - **Live GitHub lookup** — enter a username and fetch public data from the GitHub REST API (`/users/<name>` and `/users/<name>/repos`), no token needed.
 - **Shareable stats card** — avatar, name, bio, followers/following, public repos, total stars, top languages with percentage bars, most-starred repo, and account age.
 - **Copy share text** — one click copies a compact summary line for posting anywhere.
-- **Graceful sample mode** — if the fetch fails (offline, 404, or API rate limit), a clear message explains what happened and a built-in sample card (MrVempiree) is one click away.
+- **Graceful sample mode** — if the fetch fails (offline, 404, or API rate limit), a clear message explains what happened and a built-in sample card (MrVempiree) is one click away. The sample uses Lavish's real account numbers (1 follower, created 2026-05-29, 29 public repos, 29 stars — verified 2026-11-30), never invented ones.
+- **Honest language shares** — top-language percentages are by repo count, not code size, and the card says so.
 - **Vempire theme** — dark crimson/black glass design with bat motifs.
 - **Zero dependencies** — plain HTML, CSS, and vanilla JavaScript modules.
 

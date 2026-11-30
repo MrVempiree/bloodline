@@ -52,9 +52,8 @@ export function summarizeProfile(userJson, reposJson, now = new Date()) {
       };
     }
   }
-  if (mostStarredRepo && mostStarredRepo.stars === 0 && repos.length === 0) {
-    mostStarredRepo = null;
-  }
+  // With no repos the loop above never sets mostStarredRepo, so it stays
+  // null on its own — no extra guard needed here.
 
   const createdAt = user.created_at ? new Date(user.created_at) : null;
   let accountAgeDays = null;
@@ -155,69 +154,69 @@ export function formatCardData(stats) {
 /**
  * Built-in sample payload (MrVempiree) for offline / rate-limit mode.
  * Returns raw { user, repos } so it flows through the same pipeline.
+ *
+ * These are Lavish's REAL account numbers, verified 2026-11-30: account
+ * created 2026-05-29, 1 follower, 1 following, 29 public repositories,
+ * 29 public stars in total (Aureluis-Ai has 2, ClipForge has 0, every other
+ * public repo has exactly 1). The repo list below is the full public list
+ * — no invented repos, no invented star counts. (XXS-AUTOMATION,
+ * ValnScanner, MyWeb and Shopify_api were deleted 2026-11-30 and are
+ * deliberately absent.) Fork counts: web-security-labs is the only repo
+ * with a fork (1); the rest have 0. Languages are the repos' primary
+ * languages where known, null where not verified.
+ * Keep this in sync with the live account; a stale sample is a wrong one.
  */
 export function buildSampleData() {
+  const repo = (name, stars, language, description) => ({
+    name,
+    stargazers_count: stars,
+    forks_count: name === "web-security-labs" ? 1 : 0,
+    language,
+    html_url: `https://github.com/MrVempiree/${name}`,
+    description,
+  });
   return {
     user: {
       login: "MrVempiree",
       name: "Lavish Gangwar",
-      bio: "Vempire — building open-source tools in the dark.",
+      bio: "Cybersecurity Researcher | Web Pentester | OWASP Top 10 | Security Automation | Open to Remote",
       avatar_url: "https://github.com/MrVempiree.png",
       html_url: "https://github.com/MrVempiree",
-      followers: 128,
-      following: 64,
-      public_repos: 6,
-      created_at: "2022-03-15T00:00:00Z",
+      followers: 1,
+      following: 1,
+      public_repos: 29,
+      created_at: "2026-05-29T00:00:00Z",
     },
     repos: [
-      {
-        name: "bloodline",
-        stargazers_count: 42,
-        forks_count: 5,
-        language: "JavaScript",
-        html_url: "https://github.com/MrVempiree/bloodline",
-        description: "GitHub profile card generator",
-      },
-      {
-        name: "vclipper",
-        stargazers_count: 31,
-        forks_count: 3,
-        language: "JavaScript",
-        html_url: "https://github.com/MrVempiree/vclipper",
-        description: "Highlight clip finder",
-      },
-      {
-        name: "night-owl",
-        stargazers_count: 18,
-        forks_count: 2,
-        language: "Python",
-        html_url: "https://github.com/MrVempiree/night-owl",
-        description: "Late-night focus timer",
-      },
-      {
-        name: "crimson-ui",
-        stargazers_count: 12,
-        forks_count: 1,
-        language: "CSS",
-        html_url: "https://github.com/MrVempiree/crimson-ui",
-        description: "Dark crimson glass components",
-      },
-      {
-        name: "bat-signal",
-        stargazers_count: 7,
-        forks_count: 0,
-        language: "Python",
-        html_url: "https://github.com/MrVempiree/bat-signal",
-        description: "Tiny notification helper",
-      },
-      {
-        name: "crypt-notes",
-        stargazers_count: 3,
-        forks_count: 0,
-        language: "HTML",
-        html_url: "https://github.com/MrVempiree/crypt-notes",
-        description: "Markdown notes viewer",
-      },
+      repo("Aureluis-Ai", 2, "TypeScript", "Self-hosted Telegram AI assistant"),
+      repo("web-security-labs", 1, "TypeScript", "Reproducible web security labs"),
+      repo("cors-hunter", 1, "Python", "CORS misconfiguration scanner"),
+      repo("takeover-check", 1, "Python", "Subdomain takeover checker"),
+      repo("vulnledger", 1, "TypeScript", "Self-hostable vulnerability findings platform"),
+      repo("crypt-share", 1, "JavaScript", "Client-side encrypted note sharing"),
+      repo("shadow-qr", 1, "JavaScript", "Browser QR generator + decoder"),
+      repo("nightcrawl", 1, "JavaScript", "Recon checklist planner for authorised testing"),
+      repo("nightnotes", 1, "Python", "Full-stack notes app"),
+      repo("portfolio", 1, "HTML", "Personal portfolio website"),
+      repo("crypt-cipher", 1, "JavaScript", "Cipher playground with frequency analysis"),
+      repo("vamp-pomodoro", 1, "JavaScript", "Vampire-themed Pomodoro focus timer"),
+      repo("MrVempiree", 1, null, "GitHub profile README"),
+      repo("fang-scan", 1, "JavaScript", "Browser security-headers checker"),
+      repo("moonlit-md", 1, "JavaScript", "Markdown editor with live preview"),
+      repo("fang-jwt", 1, "JavaScript", "Client-side JWT inspector"),
+      repo("crimson-recon", 1, "Python", "Offline attack-surface review"),
+      repo("crypt-keeper", 1, "JavaScript", "Password strength analyser + secure generator"),
+      repo("vamp-bot", 1, "Python", "Platform-agnostic chat-bot framework"),
+      repo("fang-bounty", 1, "Python", "Offline bug-bounty workflow toolkit"),
+      repo("grave-dns", 1, "JavaScript", "Client-side DNS security analyser"),
+      repo("vamp-vault", 1, "JavaScript", "Client-side encrypted notes vault"),
+      repo("wp-cve-hunter", 1, "Python", "WordPress CVE fingerprinter (fork)"),
+      repo("nightwatch", 1, "Python", "Full-stack uptime monitor"),
+      repo("ClipForge", 0, "Python", "AI agent skill: long video to short clips"),
+      repo("bat-signal", 1, "JavaScript", "Uptime/status dashboard"),
+      repo("mcp-shield", 1, "Python", "MCP-server security auditor (fork)"),
+      repo("bloodline", 1, "JavaScript", "GitHub profile stats card generator"),
+      repo("Vclipper", 1, "JavaScript", "Local-first browser video clipper & editor"),
     ],
   };
 }
@@ -275,7 +274,7 @@ function renderCard(card) {
                 <span>${entry.percent}%</span>
               </li>`
           )
-          .join("")
+          .join("") + `<li class="muted">Share by repo count, not code size.</li>`
       : `<li class="muted">No language data yet.</li>`;
 
   const starredHtml = card.mostStarred
