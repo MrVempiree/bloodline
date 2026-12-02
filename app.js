@@ -155,9 +155,10 @@ export function formatCardData(stats) {
  * Built-in sample payload (MrVempiree) for offline / rate-limit mode.
  * Returns raw { user, repos } so it flows through the same pipeline.
  *
- * These are Lavish's REAL account numbers, verified 2026-11-30: account
- * created 2026-05-29, 1 follower, 1 following, 29 public repositories,
- * 29 public stars in total (Aureluis-Ai has 2, ClipForge has 0, every other
+ * These are Lavish's REAL account numbers, verified 2026-12-02: account
+ * created 2026-05-29, 1 follower, 1 following, 34 public repositories,
+ * 29 public stars in total (Aureluis-Ai has 2; ClipForge, agentflow,
+ * prompt-bench, prompt-shield, log-audit and fang-sast have 0; every other
  * public repo has exactly 1). The repo list below is the full public list
  * — no invented repos, no invented star counts. (XXS-AUTOMATION,
  * ValnScanner, MyWeb and Shopify_api were deleted 2026-11-30 and are
@@ -184,7 +185,7 @@ export function buildSampleData() {
       html_url: "https://github.com/MrVempiree",
       followers: 1,
       following: 1,
-      public_repos: 29,
+      public_repos: 34,
       created_at: "2026-05-29T00:00:00Z",
     },
     repos: [
@@ -217,6 +218,11 @@ export function buildSampleData() {
       repo("mcp-shield", 1, "Python", "MCP-server security auditor (fork)"),
       repo("bloodline", 1, "JavaScript", "GitHub profile stats card generator"),
       repo("Vclipper", 1, "JavaScript", "Local-first browser video clipper & editor"),
+      repo("agentflow", 0, "Python", "YAML-defined AI agent workflow runner"),
+      repo("prompt-bench", 0, "Python", "Prompt testing & evaluation harness with scored outputs"),
+      repo("prompt-shield", 0, "Python", "Prompt-injection & jailbreak testing toolkit for LLM apps (42 probes)"),
+      repo("log-audit", 0, "Python", "Security audit tool for SSH auth, sudo and web access logs"),
+      repo("fang-sast", 0, "Python", "Zero-dependency static security scanner (SAST-lite) for Python and JavaScript/TypeScript"),
     ],
   };
 }

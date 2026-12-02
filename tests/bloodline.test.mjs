@@ -108,15 +108,15 @@ test("formatCardData produces display-ready strings", () => {
   assert.match(card.shareText, /400 stars/);
 });
 
-test("buildSampleData returns MrVempiree's REAL numbers, verified 2026-11-30", () => {
+test("buildSampleData returns MrVempiree's REAL numbers, verified 2026-12-02", () => {
   const { user, repos } = buildSampleData();
   assert.equal(user.login, "MrVempiree");
   assert.equal(user.name, "Lavish Gangwar");
   assert.equal(user.followers, 1);
   assert.equal(user.following, 1);
-  assert.equal(user.public_repos, 29);
+  assert.equal(user.public_repos, 34);
   assert.equal(user.created_at, "2026-05-29T00:00:00Z");
-  assert.equal(repos.length, 29);
+  assert.equal(repos.length, 34);
   for (const repo of repos) {
     assert.equal(typeof repo.name, "string");
     assert.equal(typeof repo.stargazers_count, "number");
@@ -128,12 +128,12 @@ test("buildSampleData returns MrVempiree's REAL numbers, verified 2026-11-30", (
   }
 
   const stats = summarizeProfile(user, repos, NOW);
-  assert.equal(stats.totalStars, 29); // Aureluis-Ai 2 + 27 repos at 1 + ClipForge 0
+  assert.equal(stats.totalStars, 29); // Aureluis-Ai 2 + 27 repos at 1 + ClipForge 0 + 5 new repos at 0
   assert.equal(stats.totalForks, 1); // only web-security-labs has a fork
   assert.equal(stats.mostStarredRepo.name, "Aureluis-Ai");
   assert.equal(stats.mostStarredRepo.stars, 2);
-  assert.equal(stats.topLanguages[0].language, "JavaScript");
-  assert.equal(stats.publicRepos, 29);
+  assert.equal(stats.topLanguages[0].language, "Python"); // 15 Python vs 14 JavaScript
+  assert.equal(stats.publicRepos, 34);
 
   const card = formatCardData(stats);
   assert.equal(card.handle, "@MrVempiree");
