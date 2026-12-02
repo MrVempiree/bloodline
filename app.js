@@ -157,8 +157,8 @@ export function formatCardData(stats) {
  *
  * These are Lavish's REAL account numbers, verified 2026-12-02: account
  * created 2026-05-29, 1 follower, 1 following, 40 public repositories,
- * 35 public stars in total (Aureluis-Ai has 2; ClipForge, agentflow,
- * prompt-bench, prompt-shield, log-audit and fang-sast have 0; every other
+ * 38 public stars in total (Aureluis-Ai has 2; ClipForge, agentflow
+ * and log-audit have 0; every other
  * public repo has exactly 1, including the six December repos). The repo
  * list below is the full public list
  * — no invented repos, no invented star counts. (XXS-AUTOMATION,
@@ -220,10 +220,10 @@ export function buildSampleData() {
       repo("bloodline", 1, "JavaScript", "GitHub profile stats card generator"),
       repo("Vclipper", 1, "JavaScript", "Local-first browser video clipper & editor"),
       repo("agentflow", 0, "Python", "YAML-defined AI agent workflow runner"),
-      repo("prompt-bench", 0, "Python", "Prompt testing & evaluation harness with scored outputs"),
-      repo("prompt-shield", 0, "Python", "Prompt-injection & jailbreak testing toolkit for LLM apps (42 probes)"),
+      repo("prompt-bench", 1, "Python", "Prompt testing & evaluation harness with scored outputs"),
+      repo("prompt-shield", 1, "Python", "Prompt-injection & jailbreak testing toolkit for LLM apps (42 probes)"),
       repo("log-audit", 0, "Python", "Security audit tool for SSH auth, sudo and web access logs"),
-      repo("fang-sast", 0, "Python", "Zero-dependency static security scanner (SAST-lite) for Python and JavaScript/TypeScript"),
+      repo("fang-sast", 1, "Python", "Zero-dependency static security scanner (SAST-lite) for Python and JavaScript/TypeScript"),
       repo("bundle-secrets", 1, "Python", "JS-bundle secret scanner — proves which secrets the app actually uses"),
       repo("mcp-vuln-scan", 1, "Python", "MCP server security scanner (stdio + HTTP/SSE)"),
       repo("jailbreak-harness", 1, "Python", "LLM jailbreak and red-team testing harness"),

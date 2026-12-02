@@ -130,7 +130,21 @@ test("buildSampleData returns MrVempiree's REAL numbers, verified 2026-12-02", (
   }
 
   const stats = summarizeProfile(user, repos, NOW);
-  assert.equal(stats.totalStars, 35); // Aureluis-Ai 2 + 33 repos at 1 + 6 repos at 0
+  // Single source of truth: the expected total is derived from the sample
+  // data itself, so summarizeProfile's math can never drift from the data.
+  const expectedStars = repos.reduce((sum, r) => sum + r.stargazers_count, 0);
+  assert.equal(stats.totalStars, expectedStars);
+  // Pinned live value, verified 2026-12-02 against the real account
+  // (Aureluis-Ai 2 + 36 repos at 1 + 3 repos at 0). If a repo gains a star,
+  // update the data in app.js buildSampleData() AND this number together —
+  // the test fails loudly until both agree.
+  assert.equal(stats.totalStars, 38);
+  // Pin WHICH repos are at zero, so one repo gaining a star cannot hide
+  // behind a compensating error elsewhere in the list.
+  assert.deepEqual(
+    repos.filter((r) => r.stargazers_count === 0).map((r) => r.name).sort(),
+    ["ClipForge", "agentflow", "log-audit"]
+  );
   assert.equal(stats.totalForks, 1); // only web-security-labs has a fork
   assert.equal(stats.mostStarredRepo.name, "Aureluis-Ai");
   assert.equal(stats.mostStarredRepo.stars, 2);
