@@ -156,10 +156,11 @@ export function formatCardData(stats) {
  * Returns raw { user, repos } so it flows through the same pipeline.
  *
  * These are Lavish's REAL account numbers, verified 2026-12-02: account
- * created 2026-05-29, 1 follower, 1 following, 34 public repositories,
- * 29 public stars in total (Aureluis-Ai has 2; ClipForge, agentflow,
+ * created 2026-05-29, 1 follower, 1 following, 40 public repositories,
+ * 35 public stars in total (Aureluis-Ai has 2; ClipForge, agentflow,
  * prompt-bench, prompt-shield, log-audit and fang-sast have 0; every other
- * public repo has exactly 1). The repo list below is the full public list
+ * public repo has exactly 1, including the six December repos). The repo
+ * list below is the full public list
  * — no invented repos, no invented star counts. (XXS-AUTOMATION,
  * ValnScanner, MyWeb and Shopify_api were deleted 2026-11-30 and are
  * deliberately absent.) Fork counts: web-security-labs is the only repo
@@ -185,7 +186,7 @@ export function buildSampleData() {
       html_url: "https://github.com/MrVempiree",
       followers: 1,
       following: 1,
-      public_repos: 34,
+      public_repos: 40,
       created_at: "2026-05-29T00:00:00Z",
     },
     repos: [
@@ -223,6 +224,12 @@ export function buildSampleData() {
       repo("prompt-shield", 0, "Python", "Prompt-injection & jailbreak testing toolkit for LLM apps (42 probes)"),
       repo("log-audit", 0, "Python", "Security audit tool for SSH auth, sudo and web access logs"),
       repo("fang-sast", 0, "Python", "Zero-dependency static security scanner (SAST-lite) for Python and JavaScript/TypeScript"),
+      repo("bundle-secrets", 1, "Python", "JS-bundle secret scanner — proves which secrets the app actually uses"),
+      repo("mcp-vuln-scan", 1, "Python", "MCP server security scanner (stdio + HTTP/SSE)"),
+      repo("jailbreak-harness", 1, "Python", "LLM jailbreak and red-team testing harness"),
+      repo("api-bola-scan", 1, "Python", "BOLA/IDOR and broken-access-control tester for APIs"),
+      repo("tlsgrade", 1, "Python", "TLS and security-headers grader (A–F)"),
+      repo("bounty-recon-kit", 1, "Python", "Bug-bounty recon pipeline — subdomains, live hosts, tech detection"),
     ],
   };
 }
@@ -240,9 +247,22 @@ function escapeHtml(value) {
     .replaceAll("'", "&#39;");
 }
 
-async function fetchProfile(username) {
+/**
+ * Parse a GitHub-style `Link` header and return the URL tagged rel="next",
+ * or null when there is no next page.
+ */
+export function nextPageUrl(linkHeader) {
+  if (typeof linkHeader !== "string") return null;
+  for (const part of linkHeader.split(",")) {
+    const match = part.match(/<([^>]+)>\s*;\s*rel="next"/);
+    if (match) return match[1];
+  }
+  return null;
+}
+
+export async function fetchProfile(username, fetchImpl = fetch) {
   const encoded = encodeURIComponent(username);
-  const userResponse = await fetch(`${API_BASE}/${encoded}`);
+  const userResponse = await fetchImpl(`${API_BASE}/${encoded}`);
   if (userResponse.status === 404) {
     throw new Error(`GitHub user "${username}" was not found.`);
   }
@@ -253,9 +273,21 @@ async function fetchProfile(username) {
     throw new Error(`GitHub API error (HTTP ${userResponse.status}).`);
   }
   const user = await userResponse.json();
-  const reposResponse = await fetch(`${API_BASE}/${encoded}/repos?per_page=100`);
-  const repos = reposResponse.ok ? await reposResponse.json() : [];
-  return { user, repos: Array.isArray(repos) ? repos : [] };
+  // Page through /repos (100 per page): a single page silently drops every
+  // repo past the first 100 for large profiles. A failed repos page throws
+  // instead of rendering zeroed stats as if they were true.
+  const repos = [];
+  let url = `${API_BASE}/${encoded}/repos?per_page=100`;
+  while (url) {
+    const reposResponse = await fetchImpl(url);
+    if (!reposResponse.ok) {
+      throw new Error(`GitHub API error (HTTP ${reposResponse.status}).`);
+    }
+    const page = await reposResponse.json();
+    if (Array.isArray(page)) repos.push(...page);
+    url = nextPageUrl(reposResponse.headers?.get?.("Link") ?? null);
+  }
+  return { user, repos };
 }
 
 function renderCard(card) {

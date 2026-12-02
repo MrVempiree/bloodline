@@ -5,6 +5,8 @@ import {
   formatCardData,
   formatNumber,
   buildSampleData,
+  fetchProfile,
+  nextPageUrl,
 } from "../app.js";
 
 // Fixture JSON shaped like the GitHub REST API — no network in tests.
@@ -114,9 +116,9 @@ test("buildSampleData returns MrVempiree's REAL numbers, verified 2026-12-02", (
   assert.equal(user.name, "Lavish Gangwar");
   assert.equal(user.followers, 1);
   assert.equal(user.following, 1);
-  assert.equal(user.public_repos, 34);
+  assert.equal(user.public_repos, 40);
   assert.equal(user.created_at, "2026-05-29T00:00:00Z");
-  assert.equal(repos.length, 34);
+  assert.equal(repos.length, 40);
   for (const repo of repos) {
     assert.equal(typeof repo.name, "string");
     assert.equal(typeof repo.stargazers_count, "number");
@@ -128,14 +130,75 @@ test("buildSampleData returns MrVempiree's REAL numbers, verified 2026-12-02", (
   }
 
   const stats = summarizeProfile(user, repos, NOW);
-  assert.equal(stats.totalStars, 29); // Aureluis-Ai 2 + 27 repos at 1 + ClipForge 0 + 5 new repos at 0
+  assert.equal(stats.totalStars, 35); // Aureluis-Ai 2 + 33 repos at 1 + 6 repos at 0
   assert.equal(stats.totalForks, 1); // only web-security-labs has a fork
   assert.equal(stats.mostStarredRepo.name, "Aureluis-Ai");
   assert.equal(stats.mostStarredRepo.stars, 2);
-  assert.equal(stats.topLanguages[0].language, "Python"); // 15 Python vs 14 JavaScript
-  assert.equal(stats.publicRepos, 34);
+  assert.equal(stats.topLanguages[0].language, "Python"); // 21 Python vs 14 JavaScript
+  assert.equal(stats.publicRepos, 40);
 
   const card = formatCardData(stats);
   assert.equal(card.handle, "@MrVempiree");
   assert.ok(card.languages.length > 0);
+});
+
+test("fetchProfile pages through repos beyond 100 (Link rel=next)", async () => {
+  const page1 = [
+    { name: "a", stargazers_count: 1, forks_count: 0, language: "Python", html_url: "", description: "" },
+  ];
+  const page2 = [
+    { name: "b", stargazers_count: 2, forks_count: 0, language: "JavaScript", html_url: "", description: "" },
+  ];
+  const calls = [];
+  const stubFetch = async (url) => {
+    calls.push(url);
+    if (url === "https://api.github.com/users/octocat") {
+      return { status: 200, ok: true, json: async () => fixtureUser };
+    }
+    if (url === "https://api.github.com/users/octocat/repos?per_page=100") {
+      return {
+        status: 200,
+        ok: true,
+        headers: {
+          get: (name) =>
+            name.toLowerCase() === "link"
+              ? '<https://api.github.com/users/octocat/repos?per_page=100&page=2>; rel="next", <https://api.github.com/users/octocat/repos?per_page=100&page=2>; rel="last"'
+              : null,
+        },
+        json: async () => page1,
+      };
+    }
+    if (url === "https://api.github.com/users/octocat/repos?per_page=100&page=2") {
+      return { status: 200, ok: true, headers: { get: () => null }, json: async () => page2 };
+    }
+    throw new Error(`unexpected URL ${url}`);
+  };
+  const { user, repos } = await fetchProfile("octocat", stubFetch);
+  assert.equal(user.login, "octocat");
+  assert.deepEqual(
+    repos.map((r) => r.name),
+    ["a", "b"]
+  );
+  assert.equal(calls.length, 3);
+});
+
+test("fetchProfile throws instead of silently returning empty repos", async () => {
+  const stubFetch = async (url) => {
+    if (url === "https://api.github.com/users/octocat") {
+      return { status: 200, ok: true, json: async () => fixtureUser };
+    }
+    return { status: 403, ok: false, json: async () => ({ message: "API rate limit exceeded" }) };
+  };
+  await assert.rejects(() => fetchProfile("octocat", stubFetch), /HTTP 403/);
+});
+
+test("nextPageUrl parses rel=next from a Link header", () => {
+  assert.equal(
+    nextPageUrl(
+      '<https://api.github.com/users/octocat/repos?per_page=100&page=2>; rel="next", <https://api.github.com/users/octocat/repos?per_page=100&page=2>; rel="last"'
+    ),
+    "https://api.github.com/users/octocat/repos?per_page=100&page=2"
+  );
+  assert.equal(nextPageUrl('<https://api.github.com/x>; rel="last"'), null);
+  assert.equal(nextPageUrl(null), null);
 });
